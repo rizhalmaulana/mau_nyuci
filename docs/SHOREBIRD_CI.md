@@ -1,10 +1,9 @@
 # CI/CD Shorebird (GitHub Actions)
 
-Status: **fase 1 tersedia di working tree** — file workflow sudah ada di
-`.github/workflows/`. Workflow belum berjalan di GitHub selama perubahan belum
-di-commit dan di-push. Sebelum patch pertama, masih diperlukan service account
-Shorebird, secrets GitHub, keystore produksi, dan release Shorebird pertama
-(lihat §5, §6, dan §14).
+Status: **fase 1 diimplementasikan dan sudah di-push** — file workflow ada di
+`.github/workflows/`, dan `ci-core.yml` sudah berjalan sukses di GitHub. Patch
+manual siap dipakai setelah service account Shorebird, secrets GitHub, keystore
+produksi, dan release Shorebird pertama tersedia (lihat §5, §6, dan §14).
 
 Terkait: `docs/VERSIONING.md`.
 
@@ -185,7 +184,8 @@ ketiga app. Nanti butuh:
 - [x] Workflow patch reusable + tiga caller tersedia.
 - [x] Validasi `version` pubspec sama dengan `release_version`.
 - [x] Guard `key.properties` gagal keras jika tidak berhasil dibuat.
-- [ ] Perubahan di-commit dan di-push ke GitHub.
+- [x] Perubahan di-commit dan di-push ke GitHub.
+- [x] `ci-core.yml` sudah berjalan sukses di GitHub.
 - [ ] Service account + `SHOREBIRD_TOKEN` tersedia.
 - [ ] Keystore produksi + empat secret signing tersedia.
 - [ ] Patch hanya dari tag release atau branch hotfix yang diturunkan dari tag.

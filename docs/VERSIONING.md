@@ -96,9 +96,10 @@ diambil dari tag ini.
 - Ketiga app memakai `version: 1.0.0+1` eksplisit di pubspec.
 - Ketiga app sudah terdaftar di Shorebird (`app_id` ada di `shorebird.yaml`
   masing-masing dan file itu sudah masuk `assets:` pubspec).
-- Belum ada release atau patch Shorebird pertama. Uji kompatibilitas dulu
-  dengan `--flutter-version=3.32.7`; CLI Shorebird 1.6.138 defaultnya membawa
-  Flutter 3.47.9.
+- Belum ada release atau patch Shorebird pertama. Dry-run release Store dengan
+  Flutter 3.32.7 berhasil membangun AAB (belum diunggah); uji ulang saat rilis
+  asli dengan `--flutter-version=3.32.7`. CLI Shorebird 1.6.138 defaultnya
+  membawa Flutter 3.47.9.
 - `shorebird init` sempat melaporkan "no Java runtime found" saat deteksi
   flavor Android. Flavor belum dipakai, tetapi pastikan JDK terdeteksi saat
   menjalankan `shorebird release` nanti.
