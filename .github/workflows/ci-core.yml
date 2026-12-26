@@ -1,0 +1,43 @@
+name: CI Core
+
+# Menjaga maunyuci_core tetap sehat. Core bukan app Shorebird, jadi tidak ada
+# release/patch di sini -- hanya analyze dan test.
+on:
+  pull_request:
+    paths:
+      - 'maunyuci_core/**'
+      - '.github/workflows/ci-core.yml'
+  push:
+    branches: [main, 'version/**']
+    paths:
+      - 'maunyuci_core/**'
+      - '.github/workflows/ci-core.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.32.7
+          channel: stable
+          cache: true
+
+      - name: Pub get
+        working-directory: maunyuci_core
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: maunyuci_core
+        run: flutter analyze
+
+      - name: Test
+        working-directory: maunyuci_core
+        run: flutter test

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
+import '../../../core/widgets/custom_snackbar.dart';
 import '../../../data/providers/auth_provider.dart';
 import '../../../routes/app_pages.dart';
 
@@ -60,26 +61,42 @@ class LoginController extends GetxController {
     if (response.success && response.data != null) {
       final data = response.data;
       final String? token = data['token'];
+      final String? refreshToken = data['refreshToken']?.toString();
+      final String? expiresAtUtc = data['expiresAtUtc']?.toString();
       final String? role = data['role'];
 
       if (token != null) {
         await SecureStorageHelper.saveToken(token);
+        if (refreshToken != null && refreshToken.isNotEmpty) {
+          await SecureStorageHelper.saveRefreshToken(refreshToken);
+        }
+        if (expiresAtUtc != null && expiresAtUtc.isNotEmpty) {
+          await SecureStorageHelper.saveExpiresAtUtc(expiresAtUtc);
+        }
 
         // Cek Role (Driver / StoreStaff)
         if (role == 'Driver' || role == 'StoreStaff') {
           // WAJIB simpan role: splash memakai getRole() untuk session login.
           // Tanpa ini user selalu dilempar ke LOGIN setiap buka aplikasi.
           await SecureStorageHelper.saveRole(role!);
-          Get.offAllNamed(Routes.HOME);
+          final String? fullName = data['fullName']?.toString();
+          if (fullName != null && fullName.isNotEmpty) {
+            await SecureStorageHelper.write('full_name', fullName);
+          }
+          Get.offAllNamed(Routes.MAIN);
         } else {
           await SecureStorageHelper.clearAll();
-          Get.snackbar('Error', 'Akun ini bukan akun Driver.',
-            backgroundColor: Colors.red, colorText: Colors.white);
+          CustomSnackbar.showError(
+            'Akses Ditolak!',
+            'Akun ini bukan akun Driver.',
+          );
         }
       }
     } else {
-      Get.snackbar('Login Gagal', response.message ?? 'Terjadi kesalahan sistem',
-          backgroundColor: Colors.red, colorText: Colors.white);
+      CustomSnackbar.showError(
+        'Maaf, Login Masuk Gagal!',
+        response.message ?? 'Terjadi kesalahan sistem',
+      );
     }
     
     isLoading.value = false;

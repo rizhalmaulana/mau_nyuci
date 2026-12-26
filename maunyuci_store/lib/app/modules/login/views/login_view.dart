@@ -188,6 +188,47 @@ class LoginView extends GetView<LoginController> {
                         ),
                 )),
               ),
+              SizedBox(height: R.h(24)),
+
+              // Info Buka Toko
+              Center(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: R.w(16), vertical: R.h(12)),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF9FAFB),
+                    borderRadius: BorderRadius.circular(R.r(12)),
+                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.storefront_outlined, size: R.r(20), color: AppColors.primary),
+                      SizedBox(width: R.w(10)),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            text: 'Belum punya toko laundry? Buka tokomu melalui aplikasi ',
+                            style: AppFonts.inter(
+                              fontSize: R.sp(12),
+                              color: const Color(0xFF6B7280),
+                            ),
+                            children: [
+                              TextSpan(
+                                text: 'MauNyuci Customer',
+                                style: AppFonts.inter(
+                                  fontSize: R.sp(12),
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              const TextSpan(text: '.'),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),

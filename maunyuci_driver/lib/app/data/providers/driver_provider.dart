@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
 import '../models/driver_task_model.dart';
+import '../models/driver_profile_model.dart';
 
 class DriverProvider {
   final ApiClientNetwork _apiClient;
@@ -90,6 +91,29 @@ class DriverProvider {
     try {
       final response = await _apiClient.putReq<dynamic>(
         ApiConstants.driverDeliverCash(orderId),
+      );
+      if (!response.success) throw Exception(response.message);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<DriverProfileModel> getProfile() async {
+    try {
+      final response = await _apiClient.getReq<dynamic>('Driver/profile');
+      if (!response.success) throw Exception(response.message);
+      final data = response.data is Map ? response.data : response.data['data'];
+      return DriverProfileModel.fromJson(data as Map<String, dynamic>);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> updateStatus(bool isAvailable) async {
+    try {
+      final response = await _apiClient.putReq<dynamic>(
+        'Driver/status',
+        data: {'isAvailable': isAvailable},
       );
       if (!response.success) throw Exception(response.message);
     } catch (e) {

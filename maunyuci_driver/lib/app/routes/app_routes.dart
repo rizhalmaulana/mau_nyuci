@@ -8,6 +8,7 @@ abstract class Routes {
   static const PICKUP_DETAIL = _Paths.PICKUP_DETAIL;
   static const DELIVERY_DETAIL = _Paths.DELIVERY_DETAIL;
   static const SPLASH = _Paths.SPLASH;
+  static const MAIN = _Paths.MAIN;
 }
 
 abstract class _Paths {
@@ -17,4 +18,5 @@ abstract class _Paths {
   static const PICKUP_DETAIL = '/pickup-detail';
   static const DELIVERY_DETAIL = '/delivery-detail';
   static const SPLASH = '/splash';
+  static const MAIN = '/main';
 }

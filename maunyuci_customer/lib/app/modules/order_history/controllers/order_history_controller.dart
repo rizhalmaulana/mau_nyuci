@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
-import '../../../data/model/transaction/transaction_response_model.dart';
+import '../../../data/models/transaction/transaction_response_model.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../core/widgets/custom_snackbar.dart';
 

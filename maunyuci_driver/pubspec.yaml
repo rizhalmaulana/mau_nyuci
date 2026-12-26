@@ -1,7 +1,7 @@
 name: maunyuci_driver
 description: "Aplikasi MauNyuci khusus untuk Driver"
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.0.0
+version: 1.0.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -18,26 +18,25 @@ dependencies:
   get: ^4.6.6
 
   # UI & Styling
-  google_fonts: ^6.2.1
+  google_fonts: ^6.3.2
   shimmer: ^3.0.0
   cached_network_image: ^3.3.1
 
   # Maps & Location (Leaflet)
   flutter_map: ^6.1.0
   latlong2: ^0.9.0
-  geolocator: 10.1.0
+  geolocator: ^10.1.0
 
   # Hardware & Files
   image_picker: ^1.0.7
-  flutter_image_compress: ^2.2.0
+  flutter_image_compress: ^2.3.0
   permission_handler: ^12.0.1
-  dio: ^5.0.0
-  flutter_svg: ^2.0.0
+  dio: ^5.4.0
+  flutter_svg: ^2.2.1
 
   # Utilities
   intl: ^0.19.0
-  connectivity_plus: ^6.0.3
-  url_launcher: ^6.2.4
+  url_launcher: ^6.3.2
   lottie: ^3.3.1
   package_info_plus: ^9.0.1
   flutter_secure_storage: ^9.2.4
@@ -49,7 +48,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
   rename: ^3.1.0
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.7
@@ -60,6 +59,7 @@ flutter:
     - assets/images/
     - assets/lotties/
     - assets/icons/
+    - shorebird.yaml
 
 flutter_launcher_icons:
   android: "launcher_icon"

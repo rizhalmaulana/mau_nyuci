@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
 import '../../../core/widgets/custom_snackbar.dart';
 import '../../../core/widgets/custom_success_modal.dart';
-import '../../../core/helpers/api_error_helper.dart';
 import '../../../routes/app_pages.dart';
 import '../../../data/providers/auth_provider.dart';
 
@@ -91,10 +90,18 @@ class RegisterController extends GetxController {
       if (response.success && response.data != null) {
         final data = response.data;
         final String? token = data['token'];
+        final String? refreshToken = data['refreshToken']?.toString();
+        final String? expiresAtUtc = data['expiresAtUtc']?.toString();
         final bool? isProfileComplete = data['isProfileComplete'];
 
         if (token != null) {
           await SecureStorageHelper.saveToken(token);
+          if (refreshToken != null && refreshToken.isNotEmpty) {
+            await SecureStorageHelper.saveRefreshToken(refreshToken);
+          }
+          if (expiresAtUtc != null && expiresAtUtc.isNotEmpty) {
+            await SecureStorageHelper.saveExpiresAtUtc(expiresAtUtc);
+          }
           await SecureStorageHelper.write('saved_phone', phoneController.text.trim());
           await SecureStorageHelper.write('saved_password', passwordController.text);
           await SecureStorageHelper.write('is_profile_complete', (isProfileComplete ?? true).toString());

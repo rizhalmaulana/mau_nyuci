@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:maunyuci_core/maunyuci_core.dart';
+import '../constants/api_constants.dart';
 
 String handleApiError(dynamic e) {
   if (e == null) {

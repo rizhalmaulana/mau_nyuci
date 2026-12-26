@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
 import 'app/core/utils/responsive_helper.dart';
+import 'app/core/widgets/custom_snackbar.dart';
 import 'app/routes/app_pages.dart';
 import 'app/core/constants/app_colors.dart';
 import 'app/core/constants/app_fonts.dart';
@@ -29,19 +30,45 @@ void main() async {
     }
   };
 
+  // Setup global 401 unauthorized redirect to login (selaras Customer & Store)
+  bool isRedirecting = false;
+  ApiClient.onUnauthorized = () {
+    if (isRedirecting) return;
+    if (Get.currentRoute == Routes.LOGIN) return;
+    isRedirecting = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.offAllNamed(Routes.LOGIN);
+      CustomSnackbar.showError(
+        'Sesi Berakhir',
+        'Sesi Anda telah berakhir. Silakan masuk kembali.',
+      );
+    });
+
+    Future.delayed(const Duration(seconds: 2), () {
+      isRedirecting = false;
+    });
+  };
+
   runApp(
     GetMaterialApp(
       title: "MauNyuci Driver",
       initialRoute: AppPages.INITIAL,
       getPages: AppPages.routes,
+      defaultTransition: Transition.cupertino,
       theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
+        useMaterial3: true,
         scaffoldBackgroundColor: AppColors.background,
         primaryColor: AppColors.primary,
         textTheme: AppFonts.interTextTheme(),
         appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
+          backgroundColor: AppColors.white,
+          foregroundColor: AppColors.textPrimary,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
           elevation: 0,
+          centerTitle: true,
         ),
       ),
       builder: (context, child) {
@@ -49,8 +76,6 @@ void main() async {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: const TextScaler.linear(0.9),
-            // Jika Anda menggunakan Flutter versi < 3.16, hapus baris di atas dan gunakan:
-            // textScaleFactor: 0.9,
           ),
           child: child!,
         );

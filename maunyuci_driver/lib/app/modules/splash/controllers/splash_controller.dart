@@ -37,7 +37,7 @@ class SplashController extends GetxController with GetSingleTickerProviderStateM
       
       if (token != null && token.isNotEmpty) {
         if (role == 'Driver' || role == 'StoreStaff') {
-          nextRoute = Routes.HOME;
+          nextRoute = Routes.MAIN;
         } else {
           await SecureStorageHelper.clearAll();
           nextRoute = Routes.LOGIN;

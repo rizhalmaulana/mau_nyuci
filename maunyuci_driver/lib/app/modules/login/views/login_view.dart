@@ -15,31 +15,34 @@ class LoginView extends GetView<LoginController> {
   Widget build(BuildContext context) {
     R.init(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: R.w(24.0), vertical: R.h(24.0)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset(
-                AppAssets.mauNyuciPng,
-                width: R.w(85),
-                height: R.h(84),
+              SizedBox(height: R.h(24)),
+              SvgPicture.asset(
+                AppAssets.logoSvg,
+                height: R.h(80),
               ),
-              SizedBox(height: R.h(20)),
+              SizedBox(height: R.h(28)),
               Text(
                 'Masuk sebagai Driver',
-                style: AppFonts.fInterSubheadingSemibold
-                    .copyWith(color: AppColors.black, fontSize: R.sp(20)),
+                style: AppFonts.inter(
+                  color: AppColors.textPrimary,
+                  fontSize: R.sp(22),
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               SizedBox(height: R.h(8)),
               Text(
-                'Masukkan no hp dan kata sandi kamu untuk memulai tugas.',
-                style: AppFonts.fInterBodySmallRegular.copyWith(
-                    color: AppColors.textSecondary,
-                    height: 1.5,
-                    fontSize: R.sp(12) 
+                'Masukkan no hp dan kata sandi kamu untuk memulai tugas antar jemput hari ini.',
+                style: AppFonts.inter(
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                  fontSize: R.sp(13),
                 ),
               ),
               SizedBox(height: R.h(32)),
@@ -86,9 +89,9 @@ class LoginView extends GetView<LoginController> {
                   onPressed: controller.isLoading.value ? null : controller.login,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    padding: EdgeInsets.symmetric(vertical: R.h(12)),
+                    padding: EdgeInsets.symmetric(vertical: R.h(14)),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(R.r(8)),
+                      borderRadius: BorderRadius.circular(R.r(12)),
                     ),
                     elevation: 0,
                     disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.7),

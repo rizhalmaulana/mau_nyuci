@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/widgets/custom_snackbar.dart';
 import '../../../data/providers/driver_provider.dart';
 import '../../../data/models/driver_task_model.dart';
+import '../../../routes/app_pages.dart';
 
 class PickupDetailController extends GetxController {
   final DriverProvider _driverProvider;
@@ -28,7 +29,10 @@ class PickupDetailController extends GetxController {
       final detail = await _driverProvider.getTaskDetail(orderId);
       taskData.value = detail;
     } catch (e) {
-      Get.snackbar('Error', 'Gagal memuat detail tugas: ${ApiClient.handleErrorMessage(e)}');
+      CustomSnackbar.showError(
+        'Gagal Memuat Detail',
+        ApiClient.handleErrorMessage(e),
+      );
     } finally {
       isFetching.value = false;
     }
@@ -44,10 +48,10 @@ class PickupDetailController extends GetxController {
       try {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } catch (e) {
-        Get.snackbar('Error', 'Tidak dapat membuka Google Maps: $e');
+        CustomSnackbar.showError('Gagal', 'Tidak dapat membuka Google Maps: $e');
       }
     } else {
-      Get.snackbar('Info', 'Koordinat lokasi Customer tidak tersedia');
+      CustomSnackbar.showInfo('Info', 'Koordinat lokasi Customer tidak tersedia');
     }
   }
 
@@ -63,14 +67,14 @@ class PickupDetailController extends GetxController {
       try {
         await _driverProvider.confirmPickup(orderId, pickedFile.path);
         
-        Get.snackbar('Sukses', 'Penjemputan berhasil dikonfirmasi', 
-          backgroundColor: Colors.green, colorText: Colors.white);
+        CustomSnackbar.showSuccess(
+          'Berhasil',
+          'Penjemputan berhasil dikonfirmasi',
+        );
         
-        // Kembali ke Home dan refresh (opsional)
-        Get.offAllNamed('/home');
+        Get.offAllNamed(Routes.MAIN);
       } catch (e) {
-        Get.snackbar('Gagal', ApiClient.handleErrorMessage(e),
-          backgroundColor: Colors.red, colorText: Colors.white);
+        CustomSnackbar.showError('Gagal', ApiClient.handleErrorMessage(e));
       } finally {
         isLoading.value = false;
       }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -6,6 +7,7 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_fonts.dart';
 import '../../../core/utils/responsive_helper.dart';
+import '../../../core/widgets/custom_shimmer.dart';
 import '../controllers/home_controller.dart';
 import '../../../routes/app_pages.dart';
 
@@ -15,26 +17,47 @@ class HomeView extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     R.init(context);
-    return DefaultTabController(
-      length: 2,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.white,
         body: RefreshIndicator(
           color: AppColors.primary,
           onRefresh: controller.fetchData,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
               children: [
-                _buildHeader(context),
-                SizedBox(height: R.h(16)),
-                _buildCashCard(),
-                SizedBox(height: R.h(16)),
-                _buildStatRow(),
-                SizedBox(height: R.h(16)),
-                _buildTaskTabs(),
-                SizedBox(height: R.h(24)),
+                // Background Header khas MauNyuci (selaras Customer & Store)
+                Container(
+                  height: R.h(220),
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    image: const DecorationImage(
+                      image: AssetImage(AppAssets.headerHome),
+                      fit: BoxFit.cover,
+                    ),
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(R.r(32)),
+                      bottomRight: Radius.circular(R.r(32)),
+                    ),
+                  ),
+                ),
+
+                // Lapis Konten Utama
+                SafeArea(
+                  bottom: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(),
+                      SizedBox(height: R.h(18)),
+                      _buildUnifiedSummaryCard(),
+                      SizedBox(height: R.h(20)),
+                      _buildTasksSheet(context),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -43,266 +66,480 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  // Header ungu: sapaan + tombol logout. Skema sama seperti beranda customer/store.
-  Widget _buildHeader(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary600, AppColors.primary800],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(R.r(32)),
-          bottomRight: Radius.circular(R.r(32)),
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(R.w(24), R.h(16), R.w(24), R.h(28)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Halo, Driver!',
+  // Header sapaan + tombol logout (skema identik dengan Customer & Store)
+  Widget _buildHeader() {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(R.w(20), R.h(12), R.w(20), 0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Obx(() => Text(
+                      'Halo, ${controller.driverName.value}!',
                       style: AppFonts.inter(
-                        fontSize: R.sp(20),
+                        fontSize: R.sp(19),
                         fontWeight: FontWeight.bold,
                         color: AppColors.white,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    )),
+                SizedBox(height: R.h(4)),
+                Text(
+                  'Siap antar jemput cucian hari ini?',
+                  style: AppFonts.inter(
+                    fontSize: R.sp(12),
+                    color: AppColors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: R.w(12)),
+          GestureDetector(
+            onTap: controller.logout,
+            child: Container(
+              padding: EdgeInsets.all(R.r(10)),
+              decoration: BoxDecoration(
+                color: AppColors.black.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(R.r(16)),
+              ),
+              child: SvgPicture.asset(
+                AppAssets.iconLogout,
+                width: R.r(22),
+                height: R.r(22),
+                colorFilter: const ColorFilter.mode(
+                  AppColors.white,
+                  BlendMode.srcIn,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Unified Summary Card (pola 2-bagian: atas putih + bawah ungu, identik dengan Store)
+  Widget _buildUnifiedSummaryCard() {
+    final currencyFormatter = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp',
+      decimalDigits: 0,
+    );
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: R.w(20)),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(R.r(16)),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.black.withValues(alpha: 0.08),
+              blurRadius: R.r(14),
+              offset: Offset(0, R.h(6)),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            // Bagian Atas: Putih (Saldo Kas COD & Total Tugas)
+            Container(
+              padding: EdgeInsets.all(R.w(16)),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(R.r(16)),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Saldo Kas COD',
+                              style: AppFonts.inter(
+                                color: AppColors.grey500,
+                                fontSize: R.sp(12),
+                              ),
+                            ),
+                            SizedBox(height: R.h(4)),
+                            Obx(() {
+                              if (controller.isLoading.value &&
+                                  controller.lastUpdated.value.isEmpty) {
+                                return CustomShimmer.box(
+                                  width: R.w(110),
+                                  height: R.h(22),
+                                );
+                              }
+                              return Text(
+                                currencyFormatter
+                                    .format(controller.unsettledCash.value),
+                                style: AppFonts.inter(
+                                  fontSize: R.sp(18),
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textPrimary,
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        width: R.w(1),
+                        height: R.h(38),
+                        color: AppColors.grey300,
+                      ),
+                      SizedBox(width: R.w(16)),
+                      Expanded(
+                        flex: 2,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Total Tugas',
+                              style: AppFonts.inter(
+                                color: AppColors.grey500,
+                                fontSize: R.sp(12),
+                              ),
+                            ),
+                            SizedBox(height: R.h(4)),
+                            Obx(() {
+                              if (controller.isLoading.value &&
+                                  controller.lastUpdated.value.isEmpty) {
+                                return CustomShimmer.box(
+                                  width: R.w(40),
+                                  height: R.h(22),
+                                );
+                              }
+                              final total = controller.pickupTasks.length +
+                                  controller.deliveryTasks.length;
+                              return Text(
+                                '$total',
+                                style: AppFonts.inter(
+                                  fontSize: R.sp(18),
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textPrimary,
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: R.h(14)),
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(
+                      vertical: R.h(8),
+                      horizontal: R.w(10),
                     ),
-                    SizedBox(height: R.h(4)),
-                    Text(
-                      'Siap antar jemput cucian hari ini?',
+                    decoration: BoxDecoration(
+                      color: AppColors.info50,
+                      borderRadius: BorderRadius.circular(R.r(8)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Obx(() => Flexible(
+                              child: Text(
+                                controller.lastUpdated.value.isEmpty
+                                    ? 'Tarik ke bawah untuk memperbarui tugas'
+                                    : 'Terakhir di-update ${controller.lastUpdated.value}',
+                                style: AppFonts.inter(
+                                  color: AppColors.info700,
+                                  fontSize: R.sp(11.5),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            )),
+                        SizedBox(width: R.w(8)),
+                        InkWell(
+                          onTap: controller.fetchData,
+                          child: Icon(
+                            Icons.refresh_rounded,
+                            size: R.sp(16),
+                            color: AppColors.info700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Bagian Bawah: Ungu (Ringkasan Jemput & Antar - bisa ditekan untuk pindah tab)
+            Container(
+              padding: EdgeInsets.symmetric(
+                vertical: R.h(14),
+                horizontal: R.w(12),
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.primary700,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(R.r(16)),
+                ),
+              ),
+              child: Obx(() => Row(
+                    children: [
+                      Expanded(
+                        child: _buildQuickStatCounter(
+                          icon: Icons.delivery_dining_rounded,
+                          label: 'Tugas Jemput',
+                          count: controller.pickupTasks.length,
+                          isSelected: controller.selectedTaskTab.value == 0,
+                          onTap: () => controller.selectTaskTab(0),
+                        ),
+                      ),
+                      Container(
+                        width: 1,
+                        height: R.h(32),
+                        color: AppColors.white.withValues(alpha: 0.2),
+                      ),
+                      Expanded(
+                        child: _buildQuickStatCounter(
+                          icon: Icons.local_shipping_outlined,
+                          label: 'Tugas Antar',
+                          count: controller.deliveryTasks.length,
+                          isSelected: controller.selectedTaskTab.value == 1,
+                          onTap: () => controller.selectTaskTab(1),
+                        ),
+                      ),
+                    ],
+                  )),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickStatCounter({
+    required IconData icon,
+    required String label,
+    required int count,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(R.r(10)),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: R.h(2), horizontal: R.w(8)),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: EdgeInsets.all(R.r(8)),
+              decoration: BoxDecoration(
+                color: AppColors.white
+                    .withValues(alpha: isSelected ? 0.25 : 0.12),
+                borderRadius: BorderRadius.circular(R.r(10)),
+              ),
+              child: Icon(icon, color: AppColors.white, size: R.r(18)),
+            ),
+            SizedBox(width: R.w(10)),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$count',
+                  style: AppFonts.inter(
+                    fontSize: R.sp(16),
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.white,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: AppFonts.inter(
+                    fontSize: R.sp(11),
+                    color: AppColors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Sheet putih Daftar Tugas (identik dengan pola Daftar Orderan Store & Transaksi Customer)
+  Widget _buildTasksSheet(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      constraints: BoxConstraints(
+        minHeight: MediaQuery.of(context).size.height * 0.45,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(R.r(24)),
+          topRight: Radius.circular(R.r(24)),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, -5),
+          ),
+        ],
+      ),
+      padding: EdgeInsets.fromLTRB(
+        R.w(20),
+        R.h(20),
+        R.w(20),
+        R.h(28) + MediaQuery.of(context).padding.bottom,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Daftar Tugas',
+                    style: AppFonts.inter(
+                      fontSize: R.sp(18),
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  Obx(() {
+                    final total = controller.pickupTasks.length +
+                        controller.deliveryTasks.length;
+                    return Text(
+                      'Total antrean: $total tugas aktif',
                       style: AppFonts.inter(
                         fontSize: R.sp(12),
-                        color: AppColors.white.withValues(alpha: 0.8),
+                        color: AppColors.grey500,
+                      ),
+                    );
+                  }),
+                ],
+              ),
+              Obx(() {
+                if (controller.unsettledCash.value > 0) {
+                  return Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: R.w(10),
+                      vertical: R.h(5),
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.orange50,
+                      borderRadius: BorderRadius.circular(R.r(20)),
+                      border: Border.all(color: AppColors.orange200),
+                    ),
+                    child: Text(
+                      'Ada Kas COD',
+                      style: AppFonts.inter(
+                        fontSize: R.sp(11),
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.orange800,
+                      ),
+                    ),
+                  );
+                }
+                return const SizedBox.shrink();
+              }),
+            ],
+          ),
+          SizedBox(height: R.h(16)),
+
+          // Segmented Pill Tabs
+          Obx(() => Container(
+                padding: EdgeInsets.all(R.r(4)),
+                decoration: BoxDecoration(
+                  color: AppColors.grey100,
+                  borderRadius: BorderRadius.circular(R.r(12)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _buildSegmentTab(
+                        label: 'Tugas Jemput (${controller.pickupTasks.length})',
+                        isSelected: controller.selectedTaskTab.value == 0,
+                        onTap: () => controller.selectTaskTab(0),
+                      ),
+                    ),
+                    SizedBox(width: R.w(4)),
+                    Expanded(
+                      child: _buildSegmentTab(
+                        label: 'Tugas Antar (${controller.deliveryTasks.length})',
+                        isSelected: controller.selectedTaskTab.value == 1,
+                        onTap: () => controller.selectTaskTab(1),
                       ),
                     ),
                   ],
                 ),
-              ),
-              GestureDetector(
-                onTap: controller.logout,
-                child: Container(
-                  padding: EdgeInsets.all(R.r(10)),
-                  decoration: BoxDecoration(
-                    color: AppColors.black.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(R.r(16)),
-                  ),
-                  child: SvgPicture.asset(
-                    AppAssets.iconLogout,
-                    width: R.r(24),
-                    height: R.r(24),
-                    colorFilter: const ColorFilter.mode(AppColors.white, BlendMode.srcIn),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // Kartu saldo kas COD yang dibawa driver.
-  Widget _buildCashCard() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: R.w(24)),
-      child: Container(
-        padding: EdgeInsets.all(R.r(16)),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF8E2DE2), Color(0xFF4A00E0)],
-          ),
-          borderRadius: BorderRadius.circular(R.r(16)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.3),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(R.r(12)),
-              decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(R.r(12)),
-              ),
-              child: Icon(
-                Icons.account_balance_wallet,
-                color: AppColors.white,
-                size: R.r(28),
-              ),
-            ),
-            SizedBox(width: R.w(12)),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Saldo Kas COD',
-                    style: AppFonts.inter(
-                      fontSize: R.sp(12),
-                      color: AppColors.white.withValues(alpha: 0.8),
-                    ),
-                  ),
-                  SizedBox(height: R.h(4)),
-                  Obx(() => Text(
-                        NumberFormat.currency(locale: 'id', symbol: 'Rp', decimalDigits: 0)
-                            .format(controller.unsettledCash.value),
-                        style: AppFonts.inter(
-                          fontSize: R.sp(20),
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.white,
-                        ),
-                      )),
-                  SizedBox(height: R.h(2)),
-                  Text(
-                    'Segera setor ke toko ya',
-                    style: AppFonts.inter(
-                      fontSize: R.sp(11),
-                      color: AppColors.white.withValues(alpha: 0.7),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Ringkasan jumlah tugas jemput & antar.
-  Widget _buildStatRow() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: R.w(24)),
-      child: Obx(() => Row(
-            children: [
-              Expanded(
-                child: _buildStatCard(
-                  icon: Icons.delivery_dining,
-                  color: AppColors.secondary600,
-                  label: 'Jemput',
-                  count: controller.pickupTasks.length,
-                ),
-              ),
-              SizedBox(width: R.w(12)),
-              Expanded(
-                child: _buildStatCard(
-                  icon: Icons.local_shipping_outlined,
-                  color: AppColors.success600,
-                  label: 'Antar',
-                  count: controller.deliveryTasks.length,
-                ),
-              ),
-            ],
-          )),
-    );
-  }
-
-  Widget _buildStatCard({
-    required IconData icon,
-    required Color color,
-    required String label,
-    required int count,
-  }) {
-    return Container(
-      padding: EdgeInsets.all(R.r(16)),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(R.r(16)),
-        border: Border.all(color: AppColors.grey200),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: EdgeInsets.all(R.r(10)),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(R.r(12)),
-            ),
-            child: Icon(icon, color: color, size: R.r(22)),
-          ),
-          SizedBox(width: R.w(12)),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '$count',
-                style: AppFonts.inter(
-                  fontSize: R.sp(20),
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Text(
-                label,
-                style: AppFonts.inter(
-                  fontSize: R.sp(12),
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTaskTabs() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: R.w(24)),
-      child: Column(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.grey200,
-              borderRadius: BorderRadius.circular(R.r(12)),
-            ),
-            child: TabBar(
-              indicator: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(R.r(12)),
-              ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: Colors.transparent,
-              labelColor: AppColors.white,
-              unselectedLabelColor: AppColors.textSecondary,
-              labelStyle: AppFonts.inter(fontSize: R.sp(13), fontWeight: FontWeight.w600),
-              unselectedLabelStyle: AppFonts.inter(fontSize: R.sp(13)),
-              tabs: const [
-                Tab(text: 'Tugas Jemput'),
-                Tab(text: 'Tugas Antar'),
-              ],
-            ),
-          ),
+              )),
           SizedBox(height: R.h(16)),
-          SizedBox(
-            height: R.h(420),
-            child: Obx(() {
-              if (controller.isLoading.value) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return TabBarView(
-                children: [
-                  _buildTaskList(controller.pickupTasks, true),
-                  _buildTaskList(controller.deliveryTasks, false),
-                ],
-              );
-            }),
-          ),
+
+          // Task List (tumbuh natural tanpa terpotong tinggi tetap)
+          Obx(() {
+            final isPickup = controller.selectedTaskTab.value == 0;
+            final tasks =
+                isPickup ? controller.pickupTasks : controller.deliveryTasks;
+
+            if (controller.isLoading.value && tasks.isEmpty) {
+              return CustomShimmer.listTask();
+            }
+
+            return _buildTaskList(tasks, isPickup);
+          }),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSegmentTab({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeInOut,
+        padding: EdgeInsets.symmetric(vertical: R.h(10)),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(R.r(10)),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: AppFonts.inter(
+            fontSize: R.sp(13),
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            color: isSelected ? AppColors.white : AppColors.textSecondary,
+          ),
+        ),
       ),
     );
   }
@@ -310,36 +547,39 @@ class HomeView extends GetView<HomeController> {
   Widget _buildTaskList(List<dynamic> tasks, bool isPickup) {
     if (tasks.isEmpty) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              AppAssets.imgEmptyTransaksi,
-              width: R.r(80),
-              height: R.r(80),
-              fit: BoxFit.contain,
-            ),
-            SizedBox(height: R.h(12)),
-            Text(
-              'Tidak ada tugas saat ini',
-              style: AppFonts.inter(
-                fontSize: R.sp(14),
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: R.h(32)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                AppAssets.imgEmptyTransaksi,
+                width: R.r(96),
+                height: R.r(96),
+                fit: BoxFit.contain,
               ),
-            ),
-            SizedBox(height: R.h(4)),
-            Text(
-              isPickup
-                  ? 'Tugas jemput baru akan muncul di sini'
-                  : 'Tugas antar baru akan muncul di sini',
-              style: AppFonts.inter(
-                fontSize: R.sp(12),
-                color: AppColors.textSecondary,
+              SizedBox(height: R.h(12)),
+              Text(
+                'Tidak ada tugas saat ini',
+                style: AppFonts.inter(
+                  fontSize: R.sp(14),
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+              SizedBox(height: R.h(4)),
+              Text(
+                isPickup
+                    ? 'Tugas jemput baru akan muncul di sini'
+                    : 'Tugas antar baru akan muncul di sini',
+                style: AppFonts.inter(
+                  fontSize: R.sp(12),
+                  color: AppColors.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -386,7 +626,10 @@ class HomeView extends GetView<HomeController> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: R.w(8), vertical: R.h(4)),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: R.w(8),
+                        vertical: R.h(4),
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.grey100,
                         borderRadius: BorderRadius.circular(R.r(6)),
@@ -419,8 +662,8 @@ class HomeView extends GetView<HomeController> {
                       ),
                     ),
                     Icon(
-                      Icons.arrow_forward_ios,
-                      size: R.r(14),
+                      Icons.chevron_right_rounded,
+                      size: R.r(20),
                       color: AppColors.grey400,
                     ),
                   ],
@@ -430,7 +673,7 @@ class HomeView extends GetView<HomeController> {
                   children: [
                     Icon(
                       Icons.location_on_outlined,
-                      size: R.r(14),
+                      size: R.r(15),
                       color: AppColors.primary,
                     ),
                     SizedBox(width: R.w(4)),
@@ -447,21 +690,36 @@ class HomeView extends GetView<HomeController> {
                     ),
                   ],
                 ),
-                SizedBox(height: R.h(12)),
+                SizedBox(height: R.h(10)),
                 Row(
                   children: [
-                    Icon(
-                      Icons.map_outlined,
-                      size: R.r(14),
-                      color: AppColors.secondary600,
-                    ),
-                    SizedBox(width: R.w(4)),
-                    Text(
-                      '${task.distanceInKm.toStringAsFixed(1)} km',
-                      style: AppFonts.inter(
-                        fontSize: R.sp(12),
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.secondary600,
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: R.w(8),
+                        vertical: R.h(4),
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondary50,
+                        borderRadius: BorderRadius.circular(R.r(6)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.route_outlined,
+                            size: R.r(13),
+                            color: AppColors.secondary600,
+                          ),
+                          SizedBox(width: R.w(4)),
+                          Text(
+                            '${task.distanceInKm.toStringAsFixed(1)} km',
+                            style: AppFonts.inter(
+                              fontSize: R.sp(11.5),
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.secondary600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -474,15 +732,14 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-
-
   Widget _buildTypeBadge(bool isPickup) {
     final color = isPickup ? AppColors.secondary600 : AppColors.success600;
+    final bgColor = isPickup ? AppColors.secondary50 : AppColors.success50;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: R.w(8), vertical: R.h(4)),
+      padding: EdgeInsets.symmetric(horizontal: R.w(10), vertical: R.h(4)),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(R.r(6)),
+        color: bgColor,
+        borderRadius: BorderRadius.circular(R.r(8)),
       ),
       child: Text(
         isPickup ? 'Jemput' : 'Antar',

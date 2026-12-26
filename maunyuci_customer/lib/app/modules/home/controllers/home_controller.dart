@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
-import '../../../data/model/transaction/transaction_response_model.dart';
+import '../../../data/models/transaction/transaction_response_model.dart';
 import '../../../data/providers/user_provider.dart';
 import '../../../data/repositories/address_repository.dart';
 import '../../../data/services/transaction_service.dart';
@@ -47,9 +47,15 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     _initSignalR();
   }
 
-  void _initSignalR() async {
+  Future<void> _initSignalR() async {
+    final token = await SecureStorageHelper.getToken();
+    if (token == null || token.isEmpty) {
+      debugPrint("Customer SignalR skipped: user belum login.");
+      return;
+    }
+
+    await _signalRClient.stopConnection();
     _signalRClient.initConnection();
-    await _signalRClient.startConnection();
     _signalRClient.listenToNotifications((arguments) {
       if (arguments != null && arguments.isNotEmpty) {
         String title = "Notifikasi Baru";
@@ -69,6 +75,12 @@ class HomeController extends GetxController with WidgetsBindingObserver {
         NotificationService().showSignalRNotification(title: title, body: body);
       }
     });
+    await _signalRClient.startConnection();
+  }
+
+  Future<void> disconnectSignalR() async {
+    _signalRClient.stopListeningToNotifications();
+    await _signalRClient.stopConnection();
   }
 
 
@@ -196,6 +208,7 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
     _signalRClient.stopListeningToNotifications();
+    _signalRClient.stopConnection();
     super.onClose();
   }
 

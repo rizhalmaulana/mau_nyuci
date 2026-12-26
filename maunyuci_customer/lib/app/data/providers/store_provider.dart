@@ -1,8 +1,17 @@
+import 'package:dio/dio.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
 import '../models/store_model.dart';
 
 class StoreProvider {
   final ApiClientNetwork _network = ApiClientNetwork();
+
+  Future<ApiResponse<dynamic>> registerStore(FormData data) async {
+    return await _network.postReq<dynamic>(
+      ApiConstants.registerStore,
+      data: data,
+      isFormData: true,
+    );
+  }
 
   Future<ApiResponse<List<StoreModel>>> getNearbyStores(double lat, double lng) async {
     return await _network.getReq<List<StoreModel>>(

@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "dev",
+  "API_BASE_URL": "http://172.19.112.1:5195/api/",
+  "SIGNALR_HUB_URL": "http://172.19.112.1:5195/orderHub"
+}

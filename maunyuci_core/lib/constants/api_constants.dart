@@ -1,8 +1,22 @@
 class ApiConstants {
-  // --- BASE URL ---
-  static const String baseUrl = 'http://192.168.100.149:5195/api/';
-  static const String signalRHubUrl = 'http://192.168.100.149:5195/orderHub';
-  static const String cloudflareCatalogIconUrl = 'https://cdn.beyondtalentservice.id/catalog-icons/';
+  ApiConstants._();
+
+  // --- ENVIRONMENT ---
+  // Default: production. Override tanpa mengubah kode:
+  //   flutter run --dart-define-from-file=../dart_defines/dev.json
+  // Nilai dievaluasi saat compile-time (perlu restart, bukan hot reload).
+  static const String appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'prod');
+  static bool get isDev => appEnv == 'dev';
+
+  static const String _defaultBaseUrl = 'https://api.beyondtalentservice.id/api/';
+  static const String _defaultSignalRHubUrl = 'https://api.beyondtalentservice.id/orderHub';
+
+  static const String baseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: _defaultBaseUrl);
+  static const String signalRHubUrl = String.fromEnvironment('SIGNALR_HUB_URL', defaultValue: _defaultSignalRHubUrl);
+  static const String cloudflareCatalogIconUrl = String.fromEnvironment(
+    'CATALOG_ICON_URL',
+    defaultValue: 'https://cdn.beyondtalentservice.id/catalog-icons/',
+  );
 
   // --- TIMEOUTS ---
   static const int connectionTimeout = 15000; // 15 detik (dalam milidetik)
@@ -13,6 +27,9 @@ class ApiConstants {
   static const String register = 'Auth/register';
   static const String login = 'Auth/login';
   static const String firebaseAuth = 'Auth/firebase-auth';
+  static const String refreshToken = 'Auth/refresh-token';
+  static const String logout = 'Auth/logout';
+  static const String logoutAll = 'Auth/logout-all';
   static const String checkUser = 'Auth/check-exists'; // Check if user exists by email/phone
   static const String profile = 'Auth/profile'; // Digunakan untuk GET dan PUT
   static const String changePassword = 'Auth/change-password'; // Gunakan PUT

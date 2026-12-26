@@ -1,0 +1,7 @@
+# Salin menjadi key.properties lalu isi nilai sebenarnya.
+# key.properties dan file keystore (*.jks/*.keystore) sudah di-ignore git.
+storePassword=********
+keyPassword=********
+keyAlias=upload
+# Path relatif terhadap folder android/app (atau gunakan path absolut).
+storeFile=upload-keystore.jks

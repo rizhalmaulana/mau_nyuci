@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../data/models/notification_model.dart';
 import '../../../data/providers/notification_provider.dart';
-import '../../../core/helpers/api_error_helper.dart';
+import 'package:maunyuci_core/maunyuci_core.dart';
 import '../../../core/widgets/custom_snackbar.dart';
 
 class NotificationController extends GetxController {
