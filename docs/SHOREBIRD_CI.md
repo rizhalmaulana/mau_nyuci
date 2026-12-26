@@ -1,9 +1,10 @@
 # CI/CD Shorebird (GitHub Actions)
 
 Status: **fase 1 diimplementasikan dan sudah di-push** — file workflow ada di
-`.github/workflows/`, dan `ci-core.yml` sudah berjalan sukses di GitHub. Patch
-manual siap dipakai setelah service account Shorebird, secrets GitHub, keystore
-produksi, dan release Shorebird pertama tersedia (lihat §5, §6, dan §14).
+`.github/workflows/`, `ci-core.yml` sudah berjalan sukses di GitHub, secrets
+GitHub + keystore produksi sudah tersedia, dan release Shorebird pertama
+(Store `1.0.0+1`, tag `store-v1.0.0+1`) sudah aktif. Patch manual siap diuji;
+Customer dan Driver belum punya release.
 
 Terkait: `docs/VERSIONING.md`.
 
@@ -92,13 +93,14 @@ dibatalkan.
 | `ANDROID_KEY_PASSWORD` | Password key |
 | `ANDROID_KEY_ALIAS` | Alias key |
 
-Langkah persiapan (belum selesai):
-1. Shorebird Console → Settings → Service accounts → buat `GitHub Actions`
-   (role Developer).
-2. Buat API key dan simpan sebagai `SHOREBIRD_TOKEN` di GitHub Secrets.
-3. Isi keempat secret Android signing di GitHub Secrets.
-4. `shorebird login:ci` **tidak dipakai** lagi (deprecated per 1 Okt 2026).
-5. Opsional: environment `production-shorebird` di GitHub dengan required
+Langkah persiapan (sudah selesai):
+1. Service account Shorebird `GitHub Actions` (role Developer) + API key
+   tersimpan sebagai `SHOREBIRD_TOKEN` (satu token untuk ketiga app).
+2. Keempat secret Android signing terisi (satu keystore produksi untuk ketiga
+   app): `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`,
+   `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`).
+3. `shorebird login:ci` **tidak dipakai** lagi (deprecated per 1 Okt 2026).
+4. Opsional: environment `production-shorebird` di GitHub dengan required
    reviewer untuk patch production.
 
 ## 6. Android signing di CI
@@ -110,7 +112,8 @@ Langkah persiapan (belum selesai):
 - Workflow menulis `<app>/android/key.properties` dengan `storeFile` absolut ke
   path tersebut, lalu gagal jika file itu tidak berhasil dibuat.
 - Konfigurasi Gradle membaca `android/key.properties` (lihat README).
-- Keystore produksi belum tersedia di repo; yang ada hanya
+- Keystore produksi (`upload-keystore.jks`, alias `upload`) disimpan di luar
+  repo dan tersedia sebagai GitHub Secrets; repo tetap hanya menyimpan
   `android/key.properties.example` di tiap app.
 - Tanpa `key.properties`, build release lokal akan memakai debug signing
   (fallback). Jangan gunakan fallback itu untuk distribusi.
@@ -186,15 +189,16 @@ ketiga app. Nanti butuh:
 - [x] Guard `key.properties` gagal keras jika tidak berhasil dibuat.
 - [x] Perubahan di-commit dan di-push ke GitHub.
 - [x] `ci-core.yml` sudah berjalan sukses di GitHub.
-- [ ] Service account + `SHOREBIRD_TOKEN` tersedia.
-- [ ] Keystore produksi + empat secret signing tersedia.
+- [x] Service account + `SHOREBIRD_TOKEN` tersedia.
+- [x] Keystore produksi + empat secret signing tersedia.
 - [ ] Patch hanya dari tag release atau branch hotfix yang diturunkan dari tag.
 - [ ] Defines/target/flavor sama dengan release.
 - [ ] Tidak ada perubahan native di patch (Shorebird akan menolak; jangan
       dipaksa).
 - [ ] Environment protection untuk patch production.
 - [ ] Simpan `patch-number` di catatan rilis.
-- [ ] Release Shorebird pertama berhasil dijalankan (uji `--flutter-version=3.32.7`).
+- [x] Release Shorebird pertama berhasil (Store `1.0.0+1`, tag
+      `store-v1.0.0+1`); Customer dan Driver belum dirilis.
 
 ## 13. File workflow aktual
 
@@ -218,4 +222,5 @@ Sumber kebenaran ada di `.github/workflows/` (bukan duplikat di dokumen ini):
 - [ ] Nama branch hotfix final (`hotfix/<app>` vs `release/<app>`).
 - [ ] Release workflow dibuat sekarang atau nanti.
 - [ ] iOS sekarang atau nanti.
-- [ ] Service account dan keystore produksi sudah tersedia?
+- [x] Service account dan keystore produksi sudah tersedia.
+- [ ] Release Customer/Driver pertama dijalankan (Store sudah).
