@@ -139,7 +139,10 @@ Jangan lompati layer. Provider/Controller **tidak boleh** memakai Dio langsung.
   kini dideklarasikan.
 - Release signing membaca `android/key.properties` (template:
   `key.properties.example`). Tanpa file/keystore valid, release fallback ke
-  debug signing. Keystore produksi belum disediakan di repo.
+  debug signing. Keystore produksi (`upload-keystore.jks`, alias `upload`, satu
+  untuk ketiga app) disimpan di luar repo dan sebagai GitHub Secrets; repo tetap
+  hanya berisi template. Release pertama ketiga app `1.0.0+1` sudah aktif di
+  Shorebird dengan tag `{customer,store,driver}-v1.0.0+1`; belum ada patch.
 - Test coverage masih minim di app: store punya unit test model
   (`store/test/store_bank_account_model_test.dart`); customer dan driver belum
   punya test. Core punya test untuk SignalR, API helper, environment, dan

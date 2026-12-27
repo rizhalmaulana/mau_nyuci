@@ -17,9 +17,9 @@ Desain workflow CI/CD-nya ada di `docs/SHOREBIRD_CI.md`.
 
 | App | Package | Versi efektif saat ini | Shorebird |
 |---|---|---|---|
-| Customer | `maunyuci_customer` | `1.0.0+1` (eksplisit) | Terdaftar (`shorebird.yaml`), belum dirilis |
+| Customer | `maunyuci_customer` | `1.0.0+1` (eksplisit) | Release `1.0.0+1` aktif (tag `customer-v1.0.0+1`) |
 | Store | `maunyuci_store` | `1.0.0+1` (eksplisit) | Release `1.0.0+1` aktif (tag `store-v1.0.0+1`) |
-| Driver | `maunyuci_driver` | `1.0.0+1` (eksplisit) | Terdaftar (`shorebird.yaml`), belum dirilis |
+| Driver | `maunyuci_driver` | `1.0.0+1` (eksplisit) | Release `1.0.0+1` aktif (tag `driver-v1.0.0+1`) |
 
 Perbarui tabel ini setiap rilis, atau ganti dengan tautan ke halaman release.
 
@@ -96,10 +96,12 @@ diambil dari tag ini.
 - Ketiga app memakai `version: 1.0.0+1` eksplisit di pubspec.
 - Ketiga app sudah terdaftar di Shorebird (`app_id` ada di `shorebird.yaml`
   masing-masing dan file itu sudah masuk `assets:` pubspec).
-- Release pertama **Store** `1.0.0+1` (Flutter 3.32.7, AAB 62.9 MB) sudah aktif
-  di Shorebird dan diberi tag `store-v1.0.0+1`. Belum ada patch; Customer dan
-  Driver belum dirilis. CLI Shorebird 1.6.138 defaultnya membawa Flutter
-  3.47.9, jadi `--flutter-version=3.32.7` tetap wajib saat release.
+- Release pertama ketiga app `1.0.0+1` (Flutter 3.32.7) sudah aktif di Shorebird
+  dan diberi tag masing-masing: `customer-v1.0.0+1` (AAB 65.3 MB),
+  `store-v1.0.0+1` (62.9 MB), `driver-v1.0.0+1` (60.1 MB). Ketiganya ditandatangani
+  keystore produksi yang sama. Belum ada patch. CLI Shorebird 1.6.138 defaultnya
+  membawa Flutter 3.47.9, jadi `--flutter-version=3.32.7` tetap wajib saat
+  release.
 - `shorebird init` sempat melaporkan "no Java runtime found" saat deteksi
   flavor Android. Flavor belum dipakai; JDK 17 kini terdeteksi saat release.
 - Keystore produksi (`upload-keystore.jks`, alias `upload`, satu untuk tiga

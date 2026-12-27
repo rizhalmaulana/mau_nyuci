@@ -2,9 +2,9 @@
 
 Status: **fase 1 diimplementasikan dan sudah di-push** — file workflow ada di
 `.github/workflows/`, `ci-core.yml` sudah berjalan sukses di GitHub, secrets
-GitHub + keystore produksi sudah tersedia, dan release Shorebird pertama
-(Store `1.0.0+1`, tag `store-v1.0.0+1`) sudah aktif. Patch manual siap diuji;
-Customer dan Driver belum punya release.
+GitHub + keystore produksi sudah tersedia, dan ketiga app sudah punya release
+Shorebird pertama: Customer, Store, dan Driver `1.0.0+1` (aktif, dengan tag
+`{customer,store,driver}-v1.0.0+1`). Patch manual siap diuji.
 
 Terkait: `docs/VERSIONING.md`.
 
@@ -197,8 +197,8 @@ ketiga app. Nanti butuh:
       dipaksa).
 - [ ] Environment protection untuk patch production.
 - [ ] Simpan `patch-number` di catatan rilis.
-- [x] Release Shorebird pertama berhasil (Store `1.0.0+1`, tag
-      `store-v1.0.0+1`); Customer dan Driver belum dirilis.
+- [x] Release Shorebird pertama berhasil untuk ketiga app (`1.0.0+1`, tag
+      `customer-v1.0.0+1`, `store-v1.0.0+1`, `driver-v1.0.0+1`).
 
 ## 13. File workflow aktual
 
@@ -223,4 +223,6 @@ Sumber kebenaran ada di `.github/workflows/` (bukan duplikat di dokumen ini):
 - [ ] Release workflow dibuat sekarang atau nanti.
 - [ ] iOS sekarang atau nanti.
 - [x] Service account dan keystore produksi sudah tersedia.
-- [ ] Release Customer/Driver pertama dijalankan (Store sudah).
+- [x] Release pertama ketiga app sudah dijalankan.
+- [ ] Patch pertama diuji lewat workflow GitHub Actions.
+- [ ] Branch hotfix per app dibuat dari tag release saat dibutuhkan.
