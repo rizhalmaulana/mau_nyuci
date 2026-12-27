@@ -15,4 +15,13 @@ class AuthProvider {
       },
     );
   }
+
+  Future<ApiResponse<dynamic>> logout({String? refreshToken}) async {
+    return await _apiClient.postReq<dynamic>(
+      ApiConstants.logout,
+      data: refreshToken != null && refreshToken.isNotEmpty
+          ? {"refreshToken": refreshToken}
+          : <String, dynamic>{},
+    );
+  }
 }

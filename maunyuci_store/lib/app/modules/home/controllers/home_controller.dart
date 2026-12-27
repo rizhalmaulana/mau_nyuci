@@ -66,11 +66,21 @@ class HomeController extends GetxController {
       }
     }
 
-    // Connect to SignalR
+    // Connect to SignalR (hanya jika JWT token tersedia)
+    await _initSignalR();
+  }
+
+  Future<void> _initSignalR() async {
+    final token = await _storageService.getToken();
+    if (token == null || token.isEmpty) {
+      debugPrint("Store SignalR skipped: user belum login.");
+      return;
+    }
+
+    await _signalRClient.stopConnection();
     _signalRClient.initConnection();
-    await _signalRClient.startConnection();
+
     if (_storeId != null) {
-      await _signalRClient.joinStoreGroup(_storeId!);
       _signalRClient.listenToDashboardUpdates(() {
         // Silent refresh on update
         refreshData(silent: true);
@@ -96,6 +106,20 @@ class HomeController extends GetxController {
         }
       });
     }
+
+    await _signalRClient.startConnection();
+    if (_storeId != null && _signalRClient.isConnected) {
+      await _signalRClient.joinStoreGroup(_storeId!);
+    }
+  }
+
+  Future<void> disconnectSignalR() async {
+    if (_storeId != null) {
+      await _signalRClient.leaveStoreGroup(_storeId!);
+    }
+    _signalRClient.stopListeningToDashboardUpdates();
+    _signalRClient.stopListeningToNotifications();
+    await _signalRClient.stopConnection();
   }
 
   Future<void> refreshData({bool silent = false}) async {
@@ -157,6 +181,8 @@ class HomeController extends GetxController {
       _signalRClient.leaveStoreGroup(_storeId!);
     }
     _signalRClient.stopListeningToDashboardUpdates();
+    _signalRClient.stopListeningToNotifications();
+    _signalRClient.stopConnection();
     scrollController.dispose();
     super.onClose();
   }

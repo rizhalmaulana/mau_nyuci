@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
 import '../../../data/models/user_model.dart';
@@ -9,6 +10,7 @@ import '../../../core/widgets/custom_snackbar.dart';
 import '../../../core/widgets/custom_confirm_modal.dart';
 import '../../../routes/app_pages.dart';
 import '../../../routes/app_routes.dart';
+import '../../home/controllers/home_controller.dart';
 
 class AkunController extends GetxController {
   final AuthProvider _authProvider = AuthProvider();
@@ -70,6 +72,17 @@ class AkunController extends GetxController {
         Get.back();
         isLoggingOut.value = true;
         try {
+          if (Get.isRegistered<HomeController>()) {
+            await Get.find<HomeController>().disconnectSignalR();
+          }
+
+          try {
+            final refreshToken = await _storageService.getRefreshToken();
+            await _authProvider.logout(refreshToken: refreshToken);
+          } catch (e) {
+            debugPrint("Backend Logout Error (ignored): $e");
+          }
+
           await _storageService.deleteAll();
           Get.offAllNamed(Routes.LOGIN);
         } catch (e) {

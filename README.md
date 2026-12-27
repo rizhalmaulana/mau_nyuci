@@ -55,6 +55,29 @@ The workspace is divided into the following modules:
    ```
    *(Repeat steps 3 and 4 for `maunyuci_customer` or `maunyuci_driver` as needed)*
 
+### Environment (Dev/Prod)
+
+Base URL API tidak lagi di-hardcode untuk berpindah environment. Default-nya
+production; untuk dev jalankan dari folder app:
+
+```bash
+flutter run --dart-define-from-file=../dart_defines/dev.json
+```
+
+Nilai yang didukung: `APP_ENV`, `API_BASE_URL`, `SIGNALR_HUB_URL`,
+`CATALOG_ICON_URL`. Karena `--dart-define` bersifat compile-time, perubahan
+butuh restart (bukan hot reload).
+
+### Release Signing (Android)
+
+Salin template `android/key.properties.example` menjadi `android/key.properties`
+di app yang akan di-release, isi `storePassword`, `keyPassword`, `keyAlias`, dan
+`storeFile` (relatif ke `android/app` atau path absolut), lalu letakkan file
+keystore `.jks` sesuai `storeFile`.
+
+`key.properties` dan keystore sudah di-ignore git. Tanpa file tersebut, build
+release tetap berjalan dengan debug signing (hanya untuk pengujian).
+
 ## 📏 Architecture & Rules
 
 - **Workspace Focus**: This repository only contains the mobile frontend (Flutter/Dart). Backend API interactions should point to the appropriate MauNyuci API server.

@@ -6,7 +6,7 @@ import '../controllers/account_controller.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_assets.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../../core/helpers/api_error_helper.dart';
+import 'package:maunyuci_core/maunyuci_core.dart';
 import '../../../core/constants/app_fonts.dart';
 import '../../../routes/app_pages.dart';
 
@@ -147,6 +147,82 @@ class AccountView extends GetView<AccountController> {
                 ),
               ),
 
+              // --- PROMO / MITRA BANNER ---
+              Container(
+                margin: EdgeInsets.only(top: R.h(16)),
+                padding: EdgeInsets.all(R.w(16)),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(R.r(16)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF7C3AED).withOpacity(0.25),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(R.r(10)),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(R.r(12)),
+                      ),
+                      child: Icon(Icons.storefront_rounded, color: Colors.white, size: R.r(28)),
+                    ),
+                    SizedBox(width: R.w(12)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Punya Usaha Laundry?',
+                            style: AppFonts.fInterBodySemibold.copyWith(
+                              color: Colors.white,
+                              fontSize: R.sp(14),
+                            ),
+                          ),
+                          SizedBox(height: R.h(2)),
+                          Text(
+                            'Buka tokomu & jangkau pelanggan lebih banyak!',
+                            style: AppFonts.fInterCaptionRegular.copyWith(
+                              color: Colors.white.withOpacity(0.9),
+                              fontSize: R.sp(11),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: R.w(8)),
+                    ElevatedButton(
+                      onPressed: () => Get.toNamed(Routes.REGISTER_STORE),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF7C3AED),
+                        elevation: 0,
+                        padding: EdgeInsets.symmetric(horizontal: R.w(12), vertical: R.h(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(R.r(8)),
+                        ),
+                      ),
+                      child: Text(
+                        'Daftar',
+                        style: AppFonts.fInterBodySmallSemibold.copyWith(
+                          color: const Color(0xFF7C3AED),
+                          fontSize: R.sp(12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
               SizedBox(height: R.h(24)),
               Text('Pengaturan Akun', style: AppFonts.fInterBodySmallMedium.copyWith(fontWeight: FontWeight.bold, color: Colors.grey.shade600)),
               SizedBox(height: R.h(8)),
@@ -174,6 +250,29 @@ class AccountView extends GetView<AccountController> {
                       title: 'Ubah Password',
                       onTap: () {
                         Get.toNamed(Routes.CHANGE_PASSWORD);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              SizedBox(height: R.h(20)),
+              Text('Kemitraan Toko', style: AppFonts.fInterBodySmallMedium.copyWith(fontWeight: FontWeight.bold, color: Colors.grey.shade600)),
+              SizedBox(height: R.h(8)),
+
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(R.r(16)),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Column(
+                  children: [
+                    _buildMenuTile(
+                      icon: Icons.storefront_outlined,
+                      title: 'Buka Toko Laundry Baru',
+                      onTap: () {
+                        Get.toNamed(Routes.REGISTER_STORE);
                       },
                     ),
                   ],

@@ -64,6 +64,8 @@ class LoginController extends GetxController {
       if (response.success && response.data != null) {
         final data = response.data;
         final String? token = data['token'];
+        final String? refreshToken = data['refreshToken']?.toString();
+        final String? expiresAtUtc = data['expiresAtUtc']?.toString();
         final String? role = data['role'];
         final String? storeRole = data['storeRole'];
         final String? fullName = data['fullName'];
@@ -84,6 +86,12 @@ class LoginController extends GetxController {
         if (token != null) {
           final storage = Get.find<StorageService>();
           await storage.saveToken(token);
+          if (refreshToken != null && refreshToken.isNotEmpty) {
+            await storage.saveRefreshToken(refreshToken);
+          }
+          if (expiresAtUtc != null && expiresAtUtc.isNotEmpty) {
+            await storage.saveExpiresAtUtc(expiresAtUtc);
+          }
           await storage.write('user_role', role!);
           if (storeRole != null && storeRole.isNotEmpty) {
             await storage.write('store_role', storeRole);

@@ -1,4 +1,4 @@
-import '../model/transaction/transaction_response_model.dart';
+import '../models/transaction/transaction_response_model.dart';
 import '../providers/transaction_provider.dart';
 
 class TransactionRepository {

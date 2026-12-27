@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
-import '../model/transaction/transaction_response_model.dart';
+import '../models/transaction/transaction_response_model.dart';
 
 class TransactionProvider {
   final ApiClientNetwork _network = ApiClientNetwork();

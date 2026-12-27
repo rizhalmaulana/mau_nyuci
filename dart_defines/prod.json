@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "prod",
+  "API_BASE_URL": "https://api.beyondtalentservice.id/api/",
+  "SIGNALR_HUB_URL": "https://api.beyondtalentservice.id/orderHub"
+}

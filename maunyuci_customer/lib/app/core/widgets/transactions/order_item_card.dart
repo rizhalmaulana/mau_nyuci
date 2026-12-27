@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
-import 'package:maunyuci_customer/app/data/model/transaction/transaction_response_model.dart';
+import 'package:maunyuci_customer/app/data/models/transaction/transaction_response_model.dart';
 import 'package:get/get.dart';
 
 import '../../../routes/app_pages.dart';

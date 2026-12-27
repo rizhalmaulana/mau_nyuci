@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 import 'api_response.dart';
 
@@ -84,10 +85,18 @@ class ApiClientNetwork {
   }
 
   ApiResponse<T> _handleError<T>(DioException e) {
-    print('[API ERROR] ${e.requestOptions.method} ${e.requestOptions.path} '
-        '-> HTTP ${e.response?.statusCode} | RAW: ${e.response?.data}');
+    if (kDebugMode) {
+      // Jangan log body respons: bisa berisi data pribadi/token.
+      debugPrint('[API ERROR] ${e.requestOptions.method} ${e.requestOptions.path} '
+          '-> HTTP ${e.response?.statusCode} (${e.type.name})');
+    }
     String message = ApiClient.handleErrorMessage(e.response?.data);
-    if (e.type == DioExceptionType.connectionTimeout || e.type == DioExceptionType.receiveTimeout) {
+    if (e.response?.statusCode == 429 &&
+        (e.response?.data == null ||
+            message == 'Terjadi kesalahan. Silakan coba lagi.')) {
+      message = 'Terlalu banyak percobaan. Silakan tunggu sebentar lalu coba lagi.';
+    } else if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.receiveTimeout) {
       message = 'Koneksi terputus. Silakan periksa jaringan Anda.';
     } else if (e.type == DioExceptionType.connectionError) {
       message = 'Tidak ada koneksi internet.';

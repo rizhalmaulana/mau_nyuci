@@ -1,0 +1,31 @@
+name: Patch Driver
+
+# Fase 1: manual. Jalankan dari tab Actions setelah branch hotfix siap.
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Versi release yang dipatch (X.Y.Z+BUILD)'
+        required: true
+        type: string
+      ref:
+        description: 'Branch/tag sumber kode patch'
+        required: true
+        default: hotfix/driver
+        type: string
+
+concurrency:
+  group: shorebird-patch-driver
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  patch:
+    uses: ./.github/workflows/_shorebird-patch.yml
+    with:
+      working_directory: maunyuci_driver
+      release_version: ${{ inputs.release_version }}
+      ref: ${{ inputs.ref }}
+    secrets: inherit

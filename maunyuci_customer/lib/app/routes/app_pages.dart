@@ -30,6 +30,8 @@ import '../modules/checkout/bindings/checkout_binding.dart';
 import '../modules/checkout/views/checkout_view.dart';
 import '../modules/order_detail/bindings/order_detail_binding.dart';
 import '../modules/order_detail/views/order_detail_view.dart';
+import '../modules/register_store/bindings/register_store_binding.dart';
+import '../modules/register_store/views/register_store_view.dart';
 part 'app_routes.dart';
 
 class AppPages {
@@ -143,6 +145,12 @@ class AppPages {
       name: Routes.ORDER_DETAIL,
       page: () => const OrderDetailView(),
       binding: OrderDetailBinding(),
+      transition: Transition.rightToLeft,
+    ),
+    GetPage(
+      name: Routes.REGISTER_STORE,
+      page: () => const RegisterStoreView(),
+      binding: RegisterStoreBinding(),
       transition: Transition.rightToLeft,
     ),
   ];

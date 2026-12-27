@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 class AppConstants {
   static String appName = 'MauNyuci';
 

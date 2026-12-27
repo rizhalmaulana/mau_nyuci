@@ -4,4 +4,8 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Cleartext (HTTP) hanya diizinkan untuk build debug agar API dev lokal bisa diakses.
+         Build release/profile tetap memblokir cleartext sesuai default Android. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

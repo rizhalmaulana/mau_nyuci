@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
+import '../../../data/providers/auth_provider.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../routes/app_pages.dart';
 import '../../../core/widgets/custom_confirm_modal.dart';
 import '../../../core/widgets/custom_error_modal.dart';
 import '../../../core/widgets/custom_snackbar.dart';
 import '../../../data/repositories/user_profile_repository.dart';
+import '../../home/controllers/home_controller.dart';
 
 class AccountController extends GetxController {
   final AuthRepository _repository = AuthRepository();
@@ -104,7 +106,17 @@ class AccountController extends GetxController {
           Get.back();
           isLoading.value = true;
 
-          await Future.delayed(const Duration(milliseconds: 500));
+          if (Get.isRegistered<HomeController>()) {
+            await Get.find<HomeController>().disconnectSignalR();
+          }
+
+          try {
+            final refreshToken = await SecureStorageHelper.getRefreshToken();
+            await AuthProvider().logout(refreshToken: refreshToken);
+          } catch (e) {
+            debugPrint("Backend Logout Error (ignored): $e");
+          }
+
           await SecureStorageHelper.clearAll();
 
           try {

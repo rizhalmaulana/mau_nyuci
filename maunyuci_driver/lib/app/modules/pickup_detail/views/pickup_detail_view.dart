@@ -14,17 +14,28 @@ class PickupDetailView extends GetView<PickupDetailController> {
   Widget build(BuildContext context) {
     R.init(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.grey50,
       appBar: AppBar(
         title: Text(
           'Detail Penjemputan',
-          style: AppFonts.inter(fontSize: R.sp(16), fontWeight: FontWeight.bold),
+          style: AppFonts.inter(
+            fontSize: R.sp(18),
+            fontWeight: FontWeight.bold,
+            color: AppColors.black87,
+          ),
         ),
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.black87,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         centerTitle: true,
       ),
       body: Obx(() {
         if (controller.isFetching.value) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
         }
         
         final data = controller.taskData.value;
@@ -36,8 +47,12 @@ class PickupDetailView extends GetView<PickupDetailController> {
         final paymentMethod = data.paymentMethod ?? '';
         final paymentStatus = data.paymentStatus ?? 'Unpaid';
         final paymentProvider = OrderDisplay.displayPaymentProvider(paymentMethod, null);
-        return SingleChildScrollView(
-          padding: EdgeInsets.all(R.w(24)),
+        return RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: controller.fetchDetail,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.all(R.w(16)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -71,10 +86,11 @@ class PickupDetailView extends GetView<PickupDetailController> {
               ),
             ],
           ),
+        ),
         );
       }),
       bottomNavigationBar: Container(
-        padding: EdgeInsets.all(R.w(24)),
+        padding: EdgeInsets.symmetric(horizontal: R.w(16), vertical: R.h(14)),
         decoration: BoxDecoration(
           color: AppColors.white,
           boxShadow: [

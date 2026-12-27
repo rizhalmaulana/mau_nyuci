@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:maunyuci_core/maunyuci_core.dart';
@@ -7,7 +6,6 @@ import 'app/routes/app_pages.dart';
 import 'app/routes/app_routes.dart';
 import 'app/core/utils/responsive_helper.dart';
 import 'app/core/services/printer_service.dart';
-import 'app/core/utils/http_overrides.dart';
 import 'app/core/constants/app_fonts.dart';
 import 'app/core/constants/app_colors.dart';
 
@@ -16,7 +14,6 @@ import 'app/data/providers/auth_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 void main() async {
-  HttpOverrides.global = MyHttpOverrides();
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   await NotificationService().init();

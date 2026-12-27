@@ -20,6 +20,7 @@ abstract class Routes {
   static const CREATE_ORDER = _Paths.CREATE_ORDER;
   static const STORE_DETAIL = _Paths.STORE_DETAIL;
   static const CHECKOUT = _Paths.CHECKOUT;
+  static const REGISTER_STORE = _Paths.REGISTER_STORE;
 }
 
 abstract class _Paths {
@@ -42,4 +43,5 @@ abstract class _Paths {
   static const CREATE_ORDER = '/create-order';
   static const STORE_DETAIL = '/store-detail';
   static const CHECKOUT = '/checkout';
+  static const REGISTER_STORE = '/register-store';
 }

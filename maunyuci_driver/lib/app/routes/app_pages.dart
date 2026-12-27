@@ -11,6 +11,9 @@ import '../modules/splash/views/splash_view.dart';
 import '../modules/delivery_detail/bindings/delivery_detail_binding.dart';
 import '../modules/delivery_detail/views/delivery_detail_view.dart';
 
+import '../modules/main/bindings/main_binding.dart';
+import '../modules/main/views/main_view.dart';
+
 part 'app_routes.dart';
 
 class AppPages {
@@ -19,6 +22,11 @@ class AppPages {
   static const INITIAL = Routes.SPLASH;
 
   static final routes = [
+    GetPage(
+      name: _Paths.MAIN,
+      page: () => const MainView(),
+      binding: MainBinding(),
+    ),
     GetPage(
       name: _Paths.HOME,
       page: () => const HomeView(),

@@ -92,6 +92,8 @@ class LoginController extends GetxController {
       if (response.success && response.data != null) {
         final data = response.data;
         final String? token = data['token'];
+        final String? refreshToken = data['refreshToken']?.toString();
+        final String? expiresAtUtc = data['expiresAtUtc']?.toString();
         final String? fullName = data['fullName'];
         final String? role = data['role'];
         final bool? isProfileComplete = data['isProfileComplete'];
@@ -107,6 +109,12 @@ class LoginController extends GetxController {
 
         if (token != null) {
           await SecureStorageHelper.saveToken(token);
+          if (refreshToken != null && refreshToken.isNotEmpty) {
+            await SecureStorageHelper.saveRefreshToken(refreshToken);
+          }
+          if (expiresAtUtc != null && expiresAtUtc.isNotEmpty) {
+            await SecureStorageHelper.saveExpiresAtUtc(expiresAtUtc);
+          }
           if (role != null) {
             await SecureStorageHelper.saveRole(role);
           }
@@ -189,6 +197,8 @@ class LoginController extends GetxController {
       if (response.success && response.data != null) {
         final data = response.data;
         final String? token = data['token'];
+        final String? refreshToken = data['refreshToken']?.toString();
+        final String? expiresAtUtc = data['expiresAtUtc']?.toString();
         final String? role = data['role'];
         final bool? isProfileComplete = data['isProfileComplete'];
 
@@ -203,6 +213,15 @@ class LoginController extends GetxController {
 
         if (token != null) {
           await SecureStorageHelper.saveToken(token);
+          if (refreshToken != null && refreshToken.isNotEmpty) {
+            await SecureStorageHelper.saveRefreshToken(refreshToken);
+          }
+          if (expiresAtUtc != null && expiresAtUtc.isNotEmpty) {
+            await SecureStorageHelper.saveExpiresAtUtc(expiresAtUtc);
+          }
+          if (role != null) {
+            await SecureStorageHelper.saveRole(role);
+          }
           await SecureStorageHelper.write('is_profile_complete', (isProfileComplete ?? false).toString());
 
           final fcmToken = await NotificationService().getFcmToken();
