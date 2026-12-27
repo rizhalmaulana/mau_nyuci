@@ -123,6 +123,9 @@ Jangan lompati layer. Provider/Controller **tidak boleh** memakai Dio langsung.
 16. **Versioning & rilis:** tiap app punya versi independen
     (`MAJOR.MINOR.PATCH+BUILD`). Patch Shorebird tidak boleh mengubah versi dan
     harus dibuat dari tag release. Ikuti `docs/VERSIONING.md`.
+17. **Branch & commit:** wajib membaca `docs/BRANCHING.md` sebelum commit, push,
+    release, atau patch otomatis. Jangan push langsung ke `main`; hotfix dibuat
+    dari tag release app; jangan pernah memindahkan/menghapus tag release.
 
 ## 5. Known Issues / Risk Register (jangan diperluas)
 
@@ -188,9 +191,22 @@ dart run build_runner build --delete-conflicting-outputs
 
 ## 7. Git
 
+- **WAJIB dibaca sebelum commit/push otomatis:** `docs/BRANCHING.md` — aturan
+  branch, tag/rilis, layering kode, file terlarang, dan checklist commit/push.
+- Ringkasan branch: `main` stabil dan dilindungi (PR + CI); kerja di
+  `feat/*`, `fix/*`, `docs/*` dari `main` (umur pendek); hotfix produksi di
+  `hotfix/<app>` yang dibuat dari tag `<app>-vX.Y.Z+BUILD`. Jangan push
+  langsung ke `main` atau membuat branch `version/*` baru. Branch lama
+  `version/1.0.0`, `feature/customer-menu`, `feature/store-menu` bukan pola
+  untuk pekerjaan baru.
+- Satu repo untuk tiga app + core: isolasi versioning lewat pubspec per app,
+  tag berprefix app, `shorebird.yaml`, dan disiplin memilih commit/tag sumber
+  build — bukan lewat repo/branch terpisah per app.
 - CI/CD: `.github/workflows/` fase 1 (patch manual; panduan di
-  `docs/SHOREBIRD_CI.md`), versioning di `docs/VERSIONING.md`.
-- Branch aktif saat audit: `version/1.0.0`
+  `docs/SHOREBIRD_CI.md`), versioning di `docs/VERSIONING.md`, branching di
+  `docs/BRANCHING.md`.
+- Branch aktif saat audit: `version/1.0.0` (setelah PR ke `main`, gunakan
+  `main` untuk pekerjaan baru).
 - Repo: `D:\Development\Flutter\mau_nyuci` (Windows, PowerShell)
 - Ada perubahan working tree yang sedang dikerjakan user — jangan overwrite
   file yang diubah tanpa membaca diff-nya.

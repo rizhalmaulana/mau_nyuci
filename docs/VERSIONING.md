@@ -2,7 +2,8 @@
 
 Dokumen ini mengatur versioning tiga aplikasi (customer, store, driver) serta
 alur rilis dan patch, termasuk Shorebird code push.
-Desain workflow CI/CD-nya ada di `docs/SHOREBIRD_CI.md`.
+Desain workflow CI/CD-nya ada di `docs/SHOREBIRD_CI.md`; aturan branch dan
+layering sebelum commit/push ada di `docs/BRANCHING.md`.
 
 ## Prinsip
 
